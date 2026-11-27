@@ -45,6 +45,7 @@ type GeoIPData struct {
 - Cache TTL: 180 days for successful lookups; failed lookups are cached separately under `geofail:<ip>` for 1 hour (both hardcoded)
 - Remote lookups use an HTTP client with a 10s timeout
 - API: `https://json.geoiplookup.io/{ip}` (supports gzip)
+- JSON: geo responses and Redis values are decoded with `encoding/json/v2` (since v0.0.109), after a v1/v2 shadow trial (2026-11-11 to 2026-11-27, ~816k decodes, zero mismatches). v2 rejects duplicate keys and invalid UTF-8, and matches keys case-sensitively (`json_v2_test.go` pins this). Encoding to Redis is still v1 `json.Marshal`; v2's encoder (no HTML escaping, errors on invalid UTF-8) wasn't part of the trial.
 
 ## Build Commands
 
