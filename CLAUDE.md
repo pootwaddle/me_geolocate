@@ -45,7 +45,8 @@ type GeoIPData struct {
 - Cache TTL: 180 days for successful lookups; failed lookups are cached separately under `geofail:<ip>` for 1 hour (both hardcoded)
 - Remote lookups use an HTTP client with a 10s timeout
 - API: `https://json.geoiplookup.io/{ip}` (supports gzip)
-- JSON: geo responses and Redis values are decoded with `encoding/json/v2` (since v0.0.109), after a v1/v2 shadow trial (2026-11-11 to 2026-11-27, ~816k decodes, zero mismatches). v2 rejects duplicate keys and invalid UTF-8, and matches keys case-sensitively (`json_v2_test.go` pins this). Encoding to Redis is still v1 `json.Marshal`; v2's encoder (no HTML escaping, errors on invalid UTF-8) wasn't part of the trial.
+- JSON: everything is `encoding/json/v2` (imported as `json`). Decoding since v0.0.109, after a v1/v2 shadow trial (2026-11-11 to 2026-11-27, ~816k decodes, zero mismatches); v2 rejects duplicate keys and invalid UTF-8 and matches keys case-sensitively. Encoding to Redis since v0.0.110, after re-encoding all 392,523 cached values with both versions: the only difference was v1 escaping `&` as `\u0026` (7,198 ISP names like AT&T), which both decode the same, so old and new cache entries mix safely. `json_v2_test.go` pins this.
+- Redis is the one shared Dragonfly server (192.168.106.215); besides IP-named geo keys it holds other tools' keys (DNS/SPF lookup cache, bbuddy, patrol, caddy bot counters). Never flush it to clear the geo cache.
 
 ## Build Commands
 

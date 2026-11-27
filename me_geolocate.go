@@ -3,8 +3,7 @@ package me_geolocate
 import (
 	"compress/gzip"
 	"context"
-	"encoding/json"
-	jsonv2 "encoding/json/v2"
+	"encoding/json/v2"
 	"errors"
 	"fmt"
 	"io"
@@ -146,7 +145,7 @@ func (g *GeoLocator) checkRedisCache(ctx context.Context, geo *GeoIPData) bool {
 		geo.IPClass = "cache_miss"
 		return false
 	}
-	if err := jsonv2.Unmarshal([]byte(val), geo); err != nil {
+	if err := json.Unmarshal([]byte(val), geo); err != nil {
 		g.logger.Error("unmarshal Redis", "ip", geo.IP, "err", err)
 		geo.IPClass = "cache_miss"
 		return false
@@ -172,7 +171,7 @@ func (g *GeoLocator) checkFailCache(ctx context.Context, geo *GeoIPData) bool {
 	if err != nil {
 		return false
 	}
-	if err := jsonv2.Unmarshal([]byte(val), geo); err != nil {
+	if err := json.Unmarshal([]byte(val), geo); err != nil {
 		return false
 	}
 	geo.IPClass = "fail_cached"
@@ -269,7 +268,7 @@ func (geo *GeoIPData) obtainGeoDat(ctx context.Context, logger *slog.Logger) err
 		return err
 	}
 
-	if err := jsonv2.Unmarshal(b, geo); err != nil {
+	if err := json.Unmarshal(b, geo); err != nil {
 		logger.Error("Unmarshal failed", "ip", geo.IP, "err", err)
 		return err
 	}
