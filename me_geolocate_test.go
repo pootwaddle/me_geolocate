@@ -2,7 +2,7 @@ package me_geolocate
 
 import (
 	"context"
-	"encoding/json"
+	"encoding/json/v2"
 	"log/slog"
 	"os"
 	"testing"
